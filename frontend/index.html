@@ -115,7 +115,7 @@
                 </tr>
               </thead>
               <tbody class="divide-y">
-                <tr>
+                <!-- <tr>
                   <td id="id" class="py-3 pr-4"></td>
                   <td id="name" class="py-3 pr-4 font-medium"></td>
                   <td id="program" class="py-3 pr-4"></td>
@@ -130,7 +130,7 @@
                       class="text-rose-600 hover:cursor-pointer"
                     ></button>
                   </td>
-                </tr>
+                </tr> -->
               </tbody>
             </table>
           </div>
@@ -148,24 +148,30 @@
               Student Details Form
             </h1>
             <hr class="text-black/30" />
-            <form class="flex flex-col gap-4 sm:gap-5" action="submit">
+            <form
+              id="student-form"
+              class="flex flex-col gap-4 sm:gap-5"
+              action="submit"
+            >
               <div class="flex flex-col m-0">
                 <label class="pb-1 font-medium" for="name">Student Name</label>
                 <input
+                  id="name"
                   name="name"
                   type="text"
                   placeholder="Enter your name..."
-                  class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  class="input w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
                   required
                 />
               </div>
               <div class="flex flex-col m-0">
                 <label class="pb-1 font-medium" for="id">Student ID</label>
                 <input
+                  id="id"
                   name="id"
                   type="text"
                   placeholder="Enter your ID e.g: FA26-BSCS-0120"
-                  class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  class="input w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
                   required
                 />
               </div>
@@ -174,20 +180,23 @@
                   >Student Email</label
                 >
                 <input
+                  id="email"
                   name="email"
                   type="email"
                   placeholder="Enter your email..."
-                  class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  class="input w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  required
                 />
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 sm:gap-6">
                 <div class="flex flex-col">
                   <label class="pb-1 font-medium" for="program">Program</label>
                   <input
+                    id="program"
                     name="program"
                     type="text"
                     placeholder="Enter program e.g: BS(Computer Science)"
-                    class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    class="input w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
                     required
                   />
                 </div>
@@ -196,12 +205,13 @@
                     >Semester</label
                   >
                   <input
+                    id="semester"
                     name="semester"
                     type="number"
                     placeholder="Enter your semester..."
                     min="1"
                     max="8"
-                    class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    class="input w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
                     required
                   />
                 </div>
@@ -210,12 +220,14 @@
                 <div class="flex flex-col">
                   <label class="pb-1 font-medium" for="course">Course</label>
                   <input
+                    id="course"
                     name="cousre"
                     type="number"
                     placeholder="Enter your course..."
                     min="1"
                     max="10"
-                    class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    class="input w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    required
                   />
                 </div>
                 <div class="flex flex-col">
@@ -223,34 +235,54 @@
                     >Attendance</label
                   >
                   <input
+                    id="attendance"
                     name="attendance"
                     type="number"
                     placeholder="Enter your attendance e.g: 80"
                     min="1"
                     max="100"
-                    class="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    class="input w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500"
                     required
                   />
                 </div>
               </div>
+              <div class="mt-6 mr-2 flex justify-end gap-4">
+                <button
+                  id="cancel-btn"
+                  class="w-20 text-black text-md bg-black/20 py-1.5 px-4 rounded-md hover:cursor-pointer hover:bg-black/25"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  id="done-btn"
+                  class="w-20 text-white text-md bg-indigo-700 py-1.5 px-4 rounded-md hover:cursor-pointer hover:bg-indigo-800"
+                >
+                  Done
+                </button>
+              </div>
             </form>
-            <div class="mt-10 flex justify-end gap-4">
-              <button
-                id="cancel-btn"
-                class="w-20 text-black text-md bg-slate-200 py-1.5 px-4 rounded-md hover:cursor-pointer hover:bg-slate-100"
-              >
-                Cancel
-              </button>
-              <button
-                id="done-btn"
-                class="w-20 text-white text-md bg-indigo-700 py-1.5 px-4 rounded-md hover:cursor-pointer hover:bg-indigo-800"
-              >
-                Done
-              </button>
-            </div>
           </div>
         </section>
       </main>
+    </div>
+    <!-- Toast Notification: -->
+    <div
+      id="toast-notification"
+      class="fixed top-20 right-4 z-90 bg-white hidden justify-between items-center gap-3 rounded-lg h-24 w-92 px-5 border-b-4 border-slate-500 animate-[slide_0.4s_ease_forwards]"
+    >
+      <div class="flex justify-center items-center gap-2 mt-1.5">
+        <i class="fa-solid fa-circle-check text-indigo-600 text-lg"></i>
+        <p id="message" class="text-indigo-900 text-[17px]">
+          Student added to portal!
+        </p>
+      </div>
+      <button
+        id="close-btn"
+        class="mb-8 text-lg border-none font-semibold text-black cursor-pointer"
+      >
+        &#10005;
+      </button>
     </div>
   </body>
 </html>

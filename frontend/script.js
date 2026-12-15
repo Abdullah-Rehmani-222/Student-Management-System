@@ -2,8 +2,13 @@
 const form = document.getElementById("student-form");
 const tbody = document.querySelector("tbody");
 const totalStudents = document.getElementById("total-students");
+const totalCourses = document.getElementById("total-courses");
+const avgAttendance = document.getElementById("avg-attendance");
+const searchInput = document.getElementById("search-input");
 const studentFormSection = document.getElementById("student-form-section");
 const toastNotification = document.getElementById("toast-notification");
+const toastMessage = document.getElementById("message");
+const toastIcon = toastNotification.querySelector("i");
 const studentName = document.getElementById("name");
 const studentID = document.getElementById("id");
 const studentEmail = document.getElementById("email");
@@ -19,12 +24,19 @@ const SubmitButton = document.getElementById("done-btn");
 // Toast Notification Functionality:
 let toastTimeout;
 
-function showToast() {
+function showToast(message = "Student added to portal!", isError = false) {
+  toastMessage.textContent = message;
+  toastIcon.className = isError
+    ? "fa-solid fa-circle-exclamation text-rose-600 text-lg"
+    : "fa-solid fa-circle-check text-indigo-600 text-lg";
   toastNotification.classList.add("active");
   clearTimeout(toastTimeout);
-  toastTimeout = setTimeout(() => {
-    toastNotification.classList.remove("active");
-  }, 2000);
+  toastTimeout = setTimeout(
+    () => {
+      toastNotification.classList.remove("active");
+    },
+    isError ? 4000 : 2000,
+  );
 }
 
 closeButton.addEventListener("click", () => {
@@ -36,37 +48,34 @@ closeButton.addEventListener("click", () => {
 // ==========================================
 // 1. CONFIGURATION & DOM ELEMENTS
 // ==========================================
-const API_URL = "http://localhost/student-app/api/students.php"; // Replace with your partner's API URL
+// PHP backend (api/students.php). Relative path: frontend/ aur api/ ek hi folder me hone chahiye.
+const API_URL = "../api/students.php";
 
 // ==========================================
 // 2. APPLICATION STATE (SINGLE SOURCE OF TRUTH)
 // ==========================================
 let editingStudentId = null; // Stores full ID when editing, null when adding
-
-// Initial mock data (used until partner's backend API is connected)
-let studentsState = [
-  {
-    id: "FA26-BSCS-0134",
-    name: "Abdullah farooq",
-    email: "abdullah@example.com",
-    program: "BS(Computer Science)",
-    semester: 1,
-    course: 5,
-    attendance: 85,
-  },
-  {
-    id: "FA26-BSCS-0140",
-    name: "Saad Azam",
-    email: "saad@example.com",
-    program: "BS(Computer Science)",
-    semester: 1,
-    course: 5,
-    attendance: 90,
-  },
-];
+let studentsState = []; // Students database (MySQL) se aate hain
 
 // ==========================================
-// 3. TABLE RENDERING FUNCTIONS
+// 3. API HELPER
+// ==========================================
+async function apiRequest(url, options = {}) {
+  const res = await fetch(url, options);
+  let data = null;
+  try {
+    data = await res.json();
+  } catch (_) {
+    /* response me JSON nahi */
+  }
+  if (!res.ok) {
+    throw new Error((data && data.message) || "Something went wrong");
+  }
+  return data;
+}
+
+// ==========================================
+// 4. TABLE RENDERING FUNCTIONS
 // ==========================================
 function addStudentRow(student) {
   const tr = document.createElement("tr");
@@ -117,17 +126,44 @@ function addStudentRow(student) {
   tbody.appendChild(tr);
 }
 
-function renderTable(data = studentsState) {
-  tbody.innerHTML = "";
-  data.forEach((student) => addStudentRow(student));
+// Search box ke hisaab se students filter (name ya ID)
+function getFilteredStudents() {
+  const query = searchInput ? searchInput.value.trim().toLowerCase() : "";
+  if (!query) return studentsState;
+  return studentsState.filter(
+    (s) =>
+      s.name.toLowerCase().includes(query) ||
+      s.id.toLowerCase().includes(query),
+  );
+}
 
-  if (totalStudents) {
-    totalStudents.textContent = studentsState.length;
+function updateStats() {
+  const total = studentsState.length;
+  if (totalStudents) totalStudents.textContent = total;
+  if (totalCourses) {
+    totalCourses.textContent = studentsState.reduce(
+      (sum, s) => sum + Number(s.course),
+      0,
+    );
+  }
+  if (avgAttendance) {
+    const avg = total
+      ? studentsState.reduce((sum, s) => sum + Number(s.attendance), 0) / total
+      : 0;
+    avgAttendance.textContent = `${avg.toFixed(1)}%`;
   }
 }
 
+function renderTable(data = getFilteredStudents()) {
+  tbody.innerHTML = "";
+  data.forEach((student) => addStudentRow(student));
+  updateStats();
+}
+
+if (searchInput) searchInput.addEventListener("input", () => renderTable());
+
 // ==========================================
-// 4. MODAL HELPERS
+// 5. MODAL HELPERS
 // ==========================================
 function openModal() {
   studentFormSection.classList.remove("close");
@@ -146,19 +182,17 @@ addStudentButton.addEventListener("click", openModal);
 cancelStudentButton.addEventListener("click", closeModal);
 
 // ==========================================
-// 5. CRUD OPERATIONS (LOAD, ADD, EDIT, DELETE)
+// 6. CRUD OPERATIONS (LOAD, ADD, EDIT, DELETE)
 // ==========================================
 
 // LOAD ALL STUDENTS (GET)
 async function loadStudentsFromDB() {
   try {
-    const res = await fetch(API_URL);
-    if (!res.ok) throw new Error("Failed to fetch students");
-    studentsState = await res.json();
+    studentsState = await apiRequest(API_URL);
     renderTable();
   } catch (err) {
-    console.warn("Backend not connected yet, showing mock data:", err.message);
-    renderTable();
+    console.error("Load error:", err);
+    showToast("Backend se connect nahi ho paya: " + err.message, true);
   }
 }
 
@@ -177,39 +211,34 @@ form.addEventListener("submit", async (e) => {
   };
 
   try {
+    let message;
     if (editingStudentId) {
       // --- UPDATE ENTIRE EXISTING STUDENT ---
-      /* Uncomment when partner's PUT API is ready:
-      const res = await fetch(`${API_URL}?id=${encodeURIComponent(editingStudentId)}`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(studentData),
-      });
-      if (!res.ok) throw new Error("Failed to update student");
-      */
-
-      studentsState = studentsState.map((s) =>
-        s.id === editingStudentId ? studentData : s
+      await apiRequest(
+        `${API_URL}?id=${encodeURIComponent(editingStudentId)}`,
+        {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(studentData),
+        },
       );
+      message = "Student updated successfully!";
     } else {
       // --- ADD NEW STUDENT ---
-      /* Uncomment when partner's POST API is ready:
-      const res = await fetch(API_URL, {
+      await apiRequest(API_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(studentData),
       });
-      if (!res.ok) throw new Error("Failed to add student");
-      */
-
-      studentsState.push(studentData);
+      message = "Student added to portal!";
     }
 
-    renderTable();
+    await loadStudentsFromDB();
     closeModal();
-    showToast();
+    showToast(message);
   } catch (err) {
     console.error("Save error:", err);
+    showToast(err.message, true);
   }
 });
 
@@ -235,23 +264,21 @@ function handleEdit(fullId) {
 
 // DELETE ENTIRE STUDENT (DELETE)
 async function handleDelete(fullId) {
+  if (!confirm("Kya aap is student ko delete karna chahte hain?")) return;
+
   try {
-    /* Uncomment when partner's DELETE API is ready:
-    const res = await fetch(`${API_URL}?id=${encodeURIComponent(fullId)}`, {
+    await apiRequest(`${API_URL}?id=${encodeURIComponent(fullId)}`, {
       method: "DELETE",
     });
-    if (!res.ok) throw new Error("Failed to delete student");
-    */
-
-    studentsState = studentsState.filter((s) => s.id !== fullId);
-    renderTable();
-    showToast();
+    await loadStudentsFromDB();
+    showToast("Student deleted!");
   } catch (err) {
     console.error("Delete error:", err);
+    showToast(err.message, true);
   }
 }
 
 // ==========================================
-// 6. INITIALIZE ON PAGE LOAD
+// 7. INITIALIZE ON PAGE LOAD
 // ==========================================
 loadStudentsFromDB();
